@@ -86,6 +86,18 @@ public class JobStatusRepository {
         return table.query(qc).items().stream().toList();
     }
 
+    public void markSkipped(String executionId, String jobId,
+                            ServiceId serviceId, String reason) {
+        JobStatus s = new JobStatus();
+        s.setExecutionId(executionId);
+        s.setJobId(jobId);
+        s.setServiceId(serviceId.value());
+        s.setStatus(JobStatusEnum.SKIPPED.name());
+        s.setErrorMessage(truncate(reason, 4000));
+        s.setCompletedAt(Instant.now().toString());
+        table.putItem(s);
+    }
+
     private static boolean isTerminal(String status) {
         try {
             return JobStatusEnum.valueOf(status).isTerminal();

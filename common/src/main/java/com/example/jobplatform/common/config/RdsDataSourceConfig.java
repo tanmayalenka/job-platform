@@ -25,7 +25,8 @@ public class RdsDataSourceConfig {
 
         HikariConfig cfg = new HikariConfig();
         cfg.setJdbcUrl("jdbc:mysql://" + proxyEndpoint + ":3306/" + dbName
-                + "?useSSL=true&requireSSL=true&serverTimezone=UTC&characterEncoding=UTF-8");
+                + "?useSSL=true&requireSSL=true&serverTimezone=UTC&characterEncoding=UTF-8"
+                + "&useAffectedRows=true");   // ← add this
         cfg.setUsername(user);
         cfg.setPassword(pass);
         cfg.setMaximumPoolSize(8);
