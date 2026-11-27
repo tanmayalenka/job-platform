@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Profile;
 import javax.sql.DataSource;
 
 @Configuration
-@Profile("!trigger-api")   // trigger-api and notifier skip this bean
+@Profile("!trigger-api & !notifier")  // trigger-api and notifier skip this bean
 public class RdsDataSourceConfig {
 
     @Bean
