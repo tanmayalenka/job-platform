@@ -1,0 +1,218 @@
+{
+  "Comment": "Job pipeline: Service1 → Service2 → Service3 → Service4 with SES notifications on success/failure",
+  "StartAt": "Service1",
+  "TimeoutSeconds": 3600,
+  "States": {
+    "Service1": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${Service1FunctionArn}",
+        "Payload.$": "$"
+      },
+      "ResultSelector": {
+        "status.$": "$.Payload.status",
+        "recordsProcessed.$": "$.Payload.recordsProcessed",
+        "message.$": "$.Payload.message"
+      },
+      "ResultPath": "$.serviceResults.SERVICE_1",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed"],
+          "IntervalSeconds": 5,
+          "BackoffRate": 2.0,
+          "MaxAttempts": 3
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ],
+      "Next": "Service2"
+    },
+    "Service2": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${Service2FunctionArn}",
+        "Payload.$": "$"
+      },
+      "ResultSelector": {
+        "status.$": "$.Payload.status",
+        "s3Url.$": "$.Payload.s3Url",
+        "message.$": "$.Payload.message"
+      },
+      "ResultPath": "$.serviceResults.SERVICE_2",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed"],
+          "IntervalSeconds": 5,
+          "BackoffRate": 2.0,
+          "MaxAttempts": 3
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ],
+      "Next": "Service3"
+    },
+    "Service3": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${Service3FunctionArn}",
+        "Payload.$": "$"
+      },
+      "ResultSelector": {
+        "status.$": "$.Payload.status",
+        "recordsProcessed.$": "$.Payload.recordsProcessed",
+        "s3Url.$": "$.Payload.s3Url",
+        "message.$": "$.Payload.message"
+      },
+      "ResultPath": "$.serviceResults.SERVICE_3",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed"],
+          "IntervalSeconds": 5,
+          "BackoffRate": 2.0,
+          "MaxAttempts": 3
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ],
+      "Next": "Service4"
+    },
+    "Service4": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${Service4FunctionArn}",
+        "Payload.$": "$"
+      },
+      "ResultSelector": {
+        "status.$": "$.Payload.status",
+        "recordsProcessed.$": "$.Payload.recordsProcessed",
+        "message.$": "$.Payload.message"
+      },
+      "ResultPath": "$.serviceResults.SERVICE_4",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed"],
+          "IntervalSeconds": 5,
+          "BackoffRate": 2.0,
+          "MaxAttempts": 3
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "MarkFailed"
+        }
+      ],
+      "Next": "MarkSuccess"
+    },
+    "MarkSuccess": {
+      "Type": "Pass",
+      "Comment": "Trim to only what the notifier needs. Keeps the payload small.",
+      "Parameters": {
+        "executionId.$": "$.executionId",
+        "jobId.$": "$.jobId",
+        "services.$": "$.services",
+        "notificationType": "SUCCESS"
+      },
+      "Next": "NotifySuccess"
+    },
+    "MarkFailed": {
+      "Type": "Pass",
+      "Parameters": {
+        "executionId.$": "$.executionId",
+        "jobId.$": "$.jobId",
+        "services.$": "$.services",
+        "notificationType": "FAILURE",
+        "error.$": "$.error"
+      },
+      "Next": "NotifyFailure"
+    },
+    "NotifySuccess": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${NotifierFunctionArn}",
+        "Payload.$": "$"
+      },
+      "ResultSelector": {
+        "status.$": "$.Payload.status",
+        "messageId.$": "$.Payload.messageId"
+      },
+      "ResultPath": "$.notification",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "IntervalSeconds": 2,
+          "BackoffRate": 2.0,
+          "MaxAttempts": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.notifierError",
+          "Next": "CompletedWithNotifierWarning"
+        }
+      ],
+      "End": true
+    },
+    "CompletedWithNotifierWarning": {
+      "Type": "Pass",
+      "Comment": "Job succeeded; only the email failed. CloudWatch alarm on notifier Lambda errors catches this.",
+      "End": true
+    },
+    "NotifyFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${NotifierFunctionArn}",
+        "Payload.$": "$"
+      },
+      "ResultSelector": {
+        "status.$": "$.Payload.status",
+        "messageId.$": "$.Payload.messageId"
+      },
+      "ResultPath": "$.notification",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "IntervalSeconds": 2,
+          "BackoffRate": 2.0,
+          "MaxAttempts": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.notifierError",
+          "Next": "FailWorkflow"
+        }
+      ],
+      "Next": "FailWorkflow"
+    },
+    "FailWorkflow": {
+      "Type": "Fail",
+      "Error": "JobFailed",
+      "Cause": "One or more services failed. See job_status table and CloudWatch for details."
+    }
+  }
+}

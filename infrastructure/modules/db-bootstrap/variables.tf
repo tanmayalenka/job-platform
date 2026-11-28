@@ -1,0 +1,9 @@
+variable "name_prefix"        { type = string }
+variable "aws_region"         { type = string }
+variable "subnet_ids"         { type = list(string) }
+variable "lambda_sg_id"       { type = string }
+variable "rds_secret_arn"     { type = string }
+variable "rds_secret_name"    { type = string }
+variable "rds_proxy_endpoint" { type = string }
+variable "rds_db_name"        { type = string }
+variable "lambda_logs_policy_arn" { type = string }

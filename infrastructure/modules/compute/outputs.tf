@@ -1,0 +1,12 @@
+output "service1_function_arn"     { value = aws_lambda_function.service1.arn }
+output "service2_function_arn"     { value = aws_lambda_function.service2.arn }
+output "service3_function_arn"     { value = aws_lambda_function.service3.arn }
+output "service4_function_arn"     { value = aws_lambda_function.service4.arn }
+output "notifier_function_arn"     { value = aws_lambda_function.notifier.arn }
+output "trigger_api_function_arn"  { value = aws_lambda_function.trigger_api.arn }
+output "service1_function_name"    { value = aws_lambda_function.service1.function_name }
+output "service2_function_name"    { value = aws_lambda_function.service2.function_name }
+output "service3_function_name"    { value = aws_lambda_function.service3.function_name }
+output "service4_function_name"    { value = aws_lambda_function.service4.function_name }
+output "notifier_function_name"    { value = aws_lambda_function.notifier.function_name }
+output "trigger_api_function_name" { value = aws_lambda_function.trigger_api.function_name }
