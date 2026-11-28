@@ -5,8 +5,14 @@ resource "aws_dynamodb_table" "job_input" {
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "jobId"
   range_key    = "serviceId"
-  attribute { name = "jobId"     type = "S" }
-  attribute { name = "serviceId" type = "S" }
+  attribute {
+    name = "jobId"
+    type = "S"
+  }
+  attribute {
+    name = "serviceId"
+    type = "S"
+  }
 }
 
 resource "aws_dynamodb_table" "job_status" {
@@ -15,10 +21,22 @@ resource "aws_dynamodb_table" "job_status" {
   hash_key     = "executionId"
   range_key    = "serviceId"
 
-  attribute { name = "executionId" type = "S" }
-  attribute { name = "serviceId"   type = "S" }
-  attribute { name = "jobId"       type = "S" }
-  attribute { name = "startedAt"   type = "S" }
+  attribute {
+    name = "executionId"
+    type = "S"
+  }
+  attribute {
+    name = "serviceId"
+    type = "S"
+  }
+  attribute {
+    name = "jobId"
+    type = "S"
+  }
+  attribute {
+    name = "startedAt"
+    type = "S"
+  }
 
   global_secondary_index {
     name            = "jobId-startedAt-index"
@@ -75,7 +93,10 @@ resource "aws_s3_bucket_lifecycle_configuration" "csv" {
     id     = "archive-expire"
     status = "Enabled"
     filter {}
-    transition { days = 30  storage_class = "STANDARD_IA" }
+    transition {
+      days = 30
+      storage_class = "STANDARD_IA"
+    }
     expiration { days = 365 }
     noncurrent_version_expiration { noncurrent_days = 30 }
   }

@@ -1,8 +1,8 @@
-output "api_base_url"         { value = module.api.api_invoke_url }
-output "state_machine_arn"    { value = module.orchestration.state_machine_arn }
-output "s3_bucket"            { value = module.data.s3_bucket_name }
-output "rds_proxy_endpoint"   { value = module.database.rds_proxy_endpoint }
-output "rotation_lambda_arn"  { value = module.database.rotation_lambda_arn }
+output "api_base_url" { value = module.api.api_invoke_url }
+output "state_machine_arn" { value = module.orchestration.state_machine_arn }
+output "s3_bucket" { value = module.data.s3_bucket_name }
+output "rds_proxy_endpoint" { value = module.database.rds_proxy_endpoint }
+output "rotation_lambda_arn" { value = module.database.rotation_lambda_arn }
 output "secret_names" {
   value = {
     service1_api = module.secrets.service1_secret_name

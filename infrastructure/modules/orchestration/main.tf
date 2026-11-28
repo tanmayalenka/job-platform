@@ -35,10 +35,10 @@ resource "aws_sfn_state_machine" "main" {
     NotifierFunctionArn = var.notifier_function_arn
   })
 
-  logging {
-    level                  = "ALL"
+  logging_configuration {
+    log_destination        = "${aws_cloudwatch_log_group.sfn.arn}:*"
     include_execution_data = true
-    destination            = "arn:aws:logs:${var.aws_region}:${data.aws_caller_identity.current.account_id}:log-group:${aws_cloudwatch_log_group.sfn.name}"
+    level                  = "ALL"
   }
 }
 
@@ -46,7 +46,10 @@ resource "aws_sfn_state_machine" "main" {
 data "aws_iam_policy_document" "scheduler_assume" {
   statement {
     actions = ["sts:AssumeRole"]
-    principals { type = "Service"  identifiers = ["scheduler.amazonaws.com"] }
+    principals {
+      type = "Service"
+      identifiers = ["scheduler.amazonaws.com"]
+    }
   }
 }
 

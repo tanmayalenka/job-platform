@@ -45,7 +45,10 @@ resource "aws_secretsmanager_secret_version" "rds" {
 data "aws_iam_policy_document" "proxy_assume" {
   statement {
     actions = ["sts:AssumeRole"]
-    principals { type = "Service"  identifiers = ["rds.amazonaws.com"] }
+    principals {
+      type = "Service"
+      identifiers = ["rds.amazonaws.com"]
+    }
   }
 }
 

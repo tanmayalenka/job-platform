@@ -5,11 +5,11 @@ locals {
 data "aws_caller_identity" "current" {}
 
 module "networking" {
-  source                 = "../../modules/networking"
-  name_prefix            = local.name_prefix
-  aws_region             = var.aws_region
-  vpc_cidr               = var.vpc_cidr
-  private_subnet_cidrs   = var.private_subnet_cidrs
+  source               = "../../modules/networking"
+  name_prefix          = local.name_prefix
+  aws_region           = var.aws_region
+  vpc_cidr             = var.vpc_cidr
+  private_subnet_cidrs = var.private_subnet_cidrs
 }
 
 module "data" {
@@ -30,22 +30,22 @@ module "secrets" {
 }
 
 module "database" {
-  source              = "../../modules/database"
-  name_prefix         = local.name_prefix
-  aws_region          = var.aws_region
-  subnet_ids          = module.networking.private_subnet_ids
-  rds_sg_ids          = [module.networking.rds_sg_id]
-  proxy_sg_ids        = [module.networking.rds_proxy_sg_id]
-  rotation_sg_id      = module.networking.rotation_sg_id
-  db_username         = var.db_username
-  db_password         = var.db_password
-  db_name             = var.db_name
-  db_instance_class   = var.db_instance_class
+  source               = "../../modules/database"
+  name_prefix          = local.name_prefix
+  aws_region           = var.aws_region
+  subnet_ids           = module.networking.private_subnet_ids
+  rds_sg_ids           = [module.networking.rds_sg_id]
+  proxy_sg_ids         = [module.networking.rds_proxy_sg_id]
+  rotation_sg_id       = module.networking.rotation_sg_id
+  db_username          = var.db_username
+  db_password          = var.db_password
+  db_name              = var.db_name
+  db_instance_class    = var.db_instance_class
   db_allocated_storage = var.db_allocated_storage
-  db_multi_az         = var.db_multi_az
-  deletion_protection = var.deletion_protection
-  rds_secret_arn      = module.secrets.rds_secret_arn
-  secrets_kms_key_arn = module.secrets.secrets_kms_key_arn
+  db_multi_az          = var.db_multi_az
+  deletion_protection  = var.deletion_protection
+  rds_secret_arn       = module.secrets.rds_secret_arn
+  secrets_kms_key_arn  = module.secrets.secrets_kms_key_arn
 }
 
 module "ses" {
@@ -56,26 +56,26 @@ module "ses" {
 }
 
 module "iam" {
-  source                = "../../modules/iam"
-  name_prefix           = local.name_prefix
-  project_name          = "job-platform"
-  aws_region            = var.aws_region
-  account_id            = data.aws_caller_identity.current.account_id
-  job_input_table_arn   = module.data.job_input_table_arn
-  job_status_table_arn  = module.data.job_status_table_arn
-  s3_bucket_arn         = module.data.s3_bucket_arn
-  service1_secret_arn   = module.secrets.service1_secret_arn
-  service2_secret_arn   = module.secrets.service2_secret_arn
-  rds_secret_arn        = module.secrets.rds_secret_arn
-  ses_send_policy_arn   = module.ses.send_policy_arn
+  source               = "../../modules/iam"
+  name_prefix          = local.name_prefix
+  project_name         = "job-platform"
+  aws_region           = var.aws_region
+  account_id           = data.aws_caller_identity.current.account_id
+  job_input_table_arn  = module.data.job_input_table_arn
+  job_status_table_arn = module.data.job_status_table_arn
+  s3_bucket_arn        = module.data.s3_bucket_arn
+  service1_secret_arn  = module.secrets.service1_secret_arn
+  service2_secret_arn  = module.secrets.service2_secret_arn
+  rds_secret_arn       = module.secrets.rds_secret_arn
+  ses_send_policy_arn  = module.ses.send_policy_arn
 }
 
 module "compute" {
-  source              = "../../modules/compute"
-  name_prefix         = local.name_prefix
-  aws_region          = var.aws_region
-  subnet_ids          = module.networking.private_subnet_ids
-  lambda_sg_id        = module.networking.lambda_sg_id
+  source       = "../../modules/compute"
+  name_prefix  = local.name_prefix
+  aws_region   = var.aws_region
+  subnet_ids   = module.networking.private_subnet_ids
+  lambda_sg_id = module.networking.lambda_sg_id
 
   service1_jar_path    = "${path.module}/../../../service1/target/service1-lambda.jar"
   service2_jar_path    = "${path.module}/../../../service2/target/service2-lambda.jar"
@@ -129,10 +129,10 @@ module "api" {
 }
 
 module "observability" {
-  source               = "../../modules/observability"
-  name_prefix          = local.name_prefix
-  aws_region           = var.aws_region
-  alarm_email          = var.alarm_email
+  source      = "../../modules/observability"
+  name_prefix = local.name_prefix
+  aws_region  = var.aws_region
+  alarm_email = var.alarm_email
   lambda_function_names = [
     module.compute.service1_function_name,
     module.compute.service2_function_name,
@@ -141,20 +141,20 @@ module "observability" {
     module.compute.notifier_function_name,
     module.compute.trigger_api_function_name,
   ]
-  state_machine_arn    = module.orchestration.state_machine_arn
+  state_machine_arn = module.orchestration.state_machine_arn
 }
 
 module "db_bootstrap" {
-  source                  = "../../modules/db-bootstrap"
-  name_prefix             = local.name_prefix
-  aws_region              = var.aws_region
-  subnet_ids              = module.networking.private_subnet_ids
-  lambda_sg_id            = module.networking.lambda_sg_id
-  rds_secret_arn          = module.secrets.rds_secret_arn
-  rds_secret_name         = module.secrets.rds_secret_name
-  rds_proxy_endpoint      = module.database.rds_proxy_endpoint
-  rds_db_name             = var.db_name
-  lambda_logs_policy_arn  = module.iam.lambda_logs_policy_arn
+  source                 = "../../modules/db-bootstrap"
+  name_prefix            = local.name_prefix
+  aws_region             = var.aws_region
+  subnet_ids             = module.networking.private_subnet_ids
+  lambda_sg_id           = module.networking.lambda_sg_id
+  rds_secret_arn         = module.secrets.rds_secret_arn
+  rds_secret_name        = module.secrets.rds_secret_name
+  rds_proxy_endpoint     = module.database.rds_proxy_endpoint
+  rds_db_name            = var.db_name
+  lambda_logs_policy_arn = module.iam.lambda_logs_policy_arn
 
   depends_on = [module.database, module.secrets]
 }
