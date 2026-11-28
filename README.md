@@ -2,7 +2,7 @@
 
 Serverless data ingestion and job orchestration platform on AWS.
 
-Orchestrates 36 daily jobs across four chained services using Step Functions,
+Orchestrates 4 daily jobs across four chained services using Step Functions,
 scheduled via EventBridge Scheduler at 11:00 UTC, with manual triggering through
 an API Gateway HTTP API. Provisioned end-to-end with Terraform across three
 isolated environments: **dev**, **staging**, and **prod**.
